@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ drawing.title }}{% endblock %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb ac-breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'dashboard:drawing_list' %}">Drawings</a></li>
+        <li class="breadcrumb-item active">{{ drawing.title|truncatechars:30 }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      <!-- Drawing Image -->
+      <div class="col-lg-8">
+        <div class="ac-card p-0 overflow-hidden">
+          <div class="drawing-detail-img-wrap">
+            <img src="{{ drawing.image_url }}" alt="{{ drawing.title }}" class="drawing-detail-img" id="drawingDetailImg" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Details Panel -->
+      <div class="col-lg-4">
+        <div class="ac-card p-4 mb-3">
+          <h1 class="h4 mb-3" id="drawingTitleDisplay">{{ drawing.title }}</h1>
+
+          <!-- Edit Title Form (hidden by default) -->
+          <form method="post" action="{% url 'dashboard:update_title' drawing.id %}" id="editTitleForm" class="mb-3 d-none">
+            {% csrf_token %}
+            <div class="input-group">
+              <input type="text" class="form-control" name="title" value="{{ drawing.title }}" maxlength="200" id="editTitleInput" />
+              <button type="submit" class="btn ac-btn-primary">Save</button>
+              <button type="button" class="btn ac-btn-ghost" onclick="toggleEditTitle()">Cancel</button>
+            </div>
+          </form>
+
+          <button class="btn ac-btn-ghost btn-sm mb-3" onclick="toggleEditTitle()" id="btnEditTitle">
+            <i class="bi bi-pencil me-1"></i>Edit Title
+          </button>
+
+          <!-- Meta -->
+          <div class="detail-meta">
+            <div class="meta-row">
+              <span class="meta-label"><i class="bi bi-calendar me-1"></i>Created</span>
+              <span class="meta-value">{{ drawing.created_at|date:"F d, Y H:i" }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label"><i class="bi bi-clock me-1"></i>Updated</span>
+              <span class="meta-value">{{ drawing.updated_at|date:"F d, Y H:i" }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label"><i class="bi bi-aspect-ratio me-1"></i>Dimensions</span>
+              <span class="meta-value">{{ drawing.width }} × {{ drawing.height }}</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label"><i class="bi bi-hdd me-1"></i>Size</span>
+              <span class="meta-value">{{ drawing.file_size_display }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="ac-card p-3">
+          <div class="d-grid gap-2">
+            <a href="{% url 'dashboard:download_drawing' drawing.id %}" class="btn ac-btn-primary">
+              <i class="bi bi-download me-2"></i>Download PNG
+            </a>
+            <a href="{% url 'canvas:canvas' %}" class="btn ac-btn-outline">
+              <i class="bi bi-brush me-2"></i>New Drawing
+            </a>
+            <button type="button" class="btn btn-outline-danger" onclick="confirmDelete('{{ drawing.id }}', '{{ drawing.title|escapejs }}')">
+              <i class="bi bi-trash3 me-2"></i>Delete Drawing
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content ac-modal">
+      <div class="modal-body text-center py-4">
+        <div class="modal-icon-lg mb-3"><i class="bi bi-trash3 text-danger"></i></div>
+        <h5 class="mb-1">Delete Drawing?</h5>
+        <p class="text-muted small mb-3" id="deleteModalDrawingName"></p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn ac-btn-ghost px-4" data-bs-dismiss="modal">Cancel</button>
+          <form id="deleteForm" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger px-4">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function confirmDelete(id, title) {
+    document.getElementById('deleteModalDrawingName').textContent = '"' + title + '"';
+    document.getElementById('deleteForm').action = '/dashboard/drawings/' + id + '/delete/';
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+  }
+
+  function toggleEditTitle() {
+    var form = document.getElementById('editTitleForm');
+    var display = document.getElementById('drawingTitleDisplay');
+    var btn = document.getElementById('btnEditTitle');
+    var isHidden = form.classList.contains('d-none');
+    form.classList.toggle('d-none');
+    display.classList.toggle('d-none');
+    btn.innerHTML = isHidden
+      ? '<i class="bi bi-x me-1"></i>Cancel'
+      : '<i class="bi bi-pencil me-1"></i>Edit Title';
+    if (isHidden) document.getElementById('editTitleInput').focus();
+  }
+</script>
+{% endblock %}

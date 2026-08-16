@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container-fluid px-4">
+
+    <!-- Page Header -->
+    <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-3">
+      <div>
+        <h1 class="page-title mb-1">
+          <i class="bi bi-grid-1x2 me-2"></i>Dashboard
+        </h1>
+        <p class="text-muted mb-0">Welcome back, <strong>{{ user.username }}</strong></p>
+      </div>
+      <a href="{% url 'canvas:canvas' %}" class="btn ac-btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>New Drawing
+      </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="ac-stat-card">
+          <div class="stat-icon"><i class="bi bi-images"></i></div>
+          <div class="stat-info">
+            <div class="stat-value">{{ total_drawings }}</div>
+            <div class="stat-label">Total Drawings</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="ac-stat-card">
+          <div class="stat-icon"><i class="bi bi-calendar-check"></i></div>
+          <div class="stat-info">
+            <div class="stat-value">{{ user.date_joined|date:"M d, Y" }}</div>
+            <div class="stat-label">Member Since</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="ac-stat-card">
+          <div class="stat-icon"><i class="bi bi-hand-index-thumb"></i></div>
+          <div class="stat-info">
+            <div class="stat-value">6</div>
+            <div class="stat-label">Gestures Supported</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="ac-stat-card">
+          <div class="stat-icon"><i class="bi bi-person-check"></i></div>
+          <div class="stat-info">
+            <div class="stat-value">Active</div>
+            <div class="stat-label">Account Status</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Drawings -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <h2 class="h5 mb-0"><i class="bi bi-clock-history me-2"></i>Recent Drawings</h2>
+      <a href="{% url 'dashboard:drawing_list' %}" class="btn ac-btn-ghost btn-sm">
+        View All <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    {% if recent_drawings %}
+    <div class="row g-3">
+      {% for drawing in recent_drawings %}
+      <div class="col-sm-6 col-md-4 col-lg-3 col-xl-2">
+        <div class="ac-drawing-card" data-id="{{ drawing.id }}">
+          <div class="drawing-card-img">
+            {% if drawing.thumbnail_url %}
+              <img src="{{ drawing.thumbnail_url }}" alt="{{ drawing.title }}" loading="lazy" />
+            {% else %}
+              <div class="drawing-card-placeholder">
+                <i class="bi bi-image"></i>
+              </div>
+            {% endif %}
+            <div class="drawing-card-overlay">
+              <a href="{% url 'dashboard:drawing_detail' drawing.id %}" class="overlay-btn" title="View">
+                <i class="bi bi-eye"></i>
+              </a>
+              <a href="{% url 'dashboard:download_drawing' drawing.id %}" class="overlay-btn" title="Download">
+                <i class="bi bi-download"></i>
+              </a>
+              <button class="overlay-btn text-danger" title="Delete" onclick="confirmDelete('{{ drawing.id }}', '{{ drawing.title|escapejs }}')">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </div>
+          </div>
+          <div class="drawing-card-body">
+            <div class="drawing-card-title" title="{{ drawing.title }}">{{ drawing.title|truncatechars:22 }}</div>
+            <div class="drawing-card-meta text-muted small">{{ drawing.created_at|date:"M d, Y" }}</div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty state -->
+    <div class="ac-empty-state text-center py-5">
+      <div class="empty-icon mb-3"><i class="bi bi-brush"></i></div>
+      <h3 class="h5 mb-2">No drawings yet</h3>
+      <p class="text-muted mb-4">Open the canvas and draw something amazing with your hands!</p>
+      <a href="{% url 'canvas:canvas' %}" class="btn ac-btn-primary">
+        <i class="bi bi-hand-index-thumb me-2"></i>Start Drawing
+      </a>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+
+<!-- Delete Confirm Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content ac-modal">
+      <div class="modal-body text-center py-4">
+        <div class="modal-icon-lg mb-3"><i class="bi bi-trash3 text-danger"></i></div>
+        <h5 class="mb-1">Delete Drawing?</h5>
+        <p class="text-muted small mb-3" id="deleteModalDrawingName"></p>
+        <div class="d-flex gap-2 justify-content-center">
+          <button type="button" class="btn ac-btn-ghost px-4" data-bs-dismiss="modal">Cancel</button>
+          <form id="deleteForm" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger px-4">Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function confirmDelete(id, title) {
+    document.getElementById('deleteModalDrawingName').textContent = '"' + title + '"';
+    document.getElementById('deleteForm').action = '/dashboard/drawings/' + id + '/delete/';
+    var modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    modal.show();
+  }
+</script>
+{% endblock %}

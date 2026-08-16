@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Page Not Found{% endblock %}
+{% block content %}
+<section class="ac-error-section text-center">
+  <div class="container">
+    <div class="error-number">404</div>
+    <h1 class="error-title">Page Not Found</h1>
+    <p class="text-muted mb-4">The page you're looking for doesn't exist or has been moved.</p>
+    <a href="/" class="btn ac-btn-primary me-2"><i class="bi bi-house me-1"></i>Go Home</a>
+    <a href="{% url 'canvas:canvas' %}" class="btn ac-btn-ghost"><i class="bi bi-brush me-1"></i>Open Canvas</a>
+  </div>
+</section>
+{% endblock %}

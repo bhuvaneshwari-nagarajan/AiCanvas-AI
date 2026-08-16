@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="ac-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-eyebrow">
+          <span class="badge ac-badge-eyebrow">
+            <i class="bi bi-stars me-1"></i>Real-Time AI Hand Tracking
+          </span>
+        </div>
+        <h1 class="hero-title">
+          Draw in the Air.<br />
+          <span class="hero-title-accent">No Stylus Needed.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Air Canvas AI uses your webcam and MediaPipe hand-landmark detection
+          to turn your fingertip into a brush. Draw, erase, and save artwork
+          entirely through hand gestures — no hardware required.
+        </p>
+        <div class="hero-actions d-flex flex-wrap gap-3 mt-4">
+          {% if user.is_authenticated %}
+            <a href="{% url 'canvas:canvas' %}" class="btn ac-btn-primary btn-lg">
+              <i class="bi bi-brush me-2"></i>Open Canvas
+            </a>
+            <a href="{% url 'dashboard:index' %}" class="btn ac-btn-ghost btn-lg">
+              <i class="bi bi-grid-1x2 me-2"></i>My Dashboard
+            </a>
+          {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn ac-btn-primary btn-lg">
+              <i class="bi bi-person-plus me-2"></i>Get Started Free
+            </a>
+            <a href="{% url 'accounts:login' %}" class="btn ac-btn-ghost btn-lg">
+              Sign In
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-visual">
+          <div class="hero-canvas-preview">
+            <div class="preview-topbar">
+              <span class="preview-dot red"></span>
+              <span class="preview-dot yellow"></span>
+              <span class="preview-dot green"></span>
+              <span class="preview-title">Air Canvas — Live Session</span>
+            </div>
+            <div class="preview-body">
+              <!-- Animated SVG canvas illustration -->
+              <svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg" class="preview-svg">
+                <!-- Background -->
+                <rect width="560" height="320" fill="#0f0f13"/>
+                <!-- Grid lines -->
+                <line x1="0" y1="80" x2="560" y2="80" stroke="#1a1a2e" stroke-width="1"/>
+                <line x1="0" y1="160" x2="560" y2="160" stroke="#1a1a2e" stroke-width="1"/>
+                <line x1="0" y1="240" x2="560" y2="240" stroke="#1a1a2e" stroke-width="1"/>
+                <line x1="140" y1="0" x2="140" y2="320" stroke="#1a1a2e" stroke-width="1"/>
+                <line x1="280" y1="0" x2="280" y2="320" stroke="#1a1a2e" stroke-width="1"/>
+                <line x1="420" y1="0" x2="420" y2="320" stroke="#1a1a2e" stroke-width="1"/>
+                <!-- Drawn strokes (simulating air-drawn art) -->
+                <path d="M60,200 Q120,100 200,140 Q280,180 340,80 Q400,30 460,120" stroke="#4f8ef7" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M80,240 Q150,200 220,220 Q290,240 360,200 Q420,170 480,190" stroke="#a855f7" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <circle cx="320" cy="160" r="40" stroke="#22d3ee" stroke-width="2.5" fill="none"/>
+                <path d="M160,160 Q180,120 200,160 Q220,200 240,160" stroke="#f472b6" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <!-- Animated cursor dot -->
+                <circle cx="460" cy="120" r="6" fill="#4f8ef7" class="cursor-dot">
+                  <animate attributeName="r" values="6;9;6" dur="1.5s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="1;0.5;1" dur="1.5s" repeatCount="indefinite"/>
+                </circle>
+                <!-- Status bar -->
+                <rect x="0" y="295" width="560" height="25" fill="#0a0a0f"/>
+                <text x="12" y="312" font-family="monospace" font-size="10" fill="#4ade80">● LIVE</text>
+                <text x="60" y="312" font-family="monospace" font-size="10" fill="#94a3b8">Hand: Detected · Mode: Drawing · Gesture: Index Finger</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features Section -->
+<section class="ac-features py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title">Everything You Need</h2>
+      <p class="section-subtitle text-muted">A complete hand-gesture drawing studio in your browser</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="ac-feature-card">
+          <div class="feature-icon-wrap">
+            <i class="bi bi-hand-index-thumb feature-icon"></i>
+          </div>
+          <h3 class="feature-title">Real-Time Hand Tracking</h3>
+          <p class="feature-desc text-muted">
+            MediaPipe detects 21 hand landmarks at 30+ fps. Your fingertip
+            becomes a precision drawing cursor.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ac-feature-card">
+          <div class="feature-icon-wrap">
+            <i class="bi bi-brush feature-icon"></i>
+          </div>
+          <h3 class="feature-title">Gesture Controls</h3>
+          <p class="feature-desc text-muted">
+            ☝️ Draw · ✌️ Pause · ✊ Clear · 👍 Save · 🤏 Resize brush.
+            Each gesture triggers a specific action.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ac-feature-card">
+          <div class="feature-icon-wrap">
+            <i class="bi bi-cloud-check feature-icon"></i>
+          </div>
+          <h3 class="feature-title">Save &amp; Manage</h3>
+          <p class="feature-desc text-muted">
+            Save drawings to your personal gallery. View, download as PNG,
+            rename, and delete from your dashboard.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Gesture Guide Section -->
+<section class="ac-gestures py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="section-title">Gesture Controls</h2>
+      <p class="section-subtitle text-muted">Learn the hand vocabulary</p>
+    </div>
+    <div class="row g-3 justify-content-center">
+      {% for gesture in gestures %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="gesture-card text-center">
+          <div class="gesture-emoji">{{ gesture.emoji }}</div>
+          <div class="gesture-name fw-semibold small">{{ gesture.name }}</div>
+          <div class="gesture-action text-muted" style="font-size:.75rem;">{{ gesture.action }}</div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="gesture-card text-center"><div class="gesture-emoji">☝️</div><div class="gesture-name fw-semibold small">Index Finger</div><div class="gesture-action text-muted" style="font-size:.75rem;">Draw</div></div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="gesture-card text-center"><div class="gesture-emoji">✌️</div><div class="gesture-name fw-semibold small">Two Fingers</div><div class="gesture-action text-muted" style="font-size:.75rem;">Pause / Move</div></div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="gesture-card text-center"><div class="gesture-emoji">🖐️</div><div class="gesture-name fw-semibold small">Open Palm</div><div class="gesture-action text-muted" style="font-size:.75rem;">Pause Drawing</div></div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="gesture-card text-center"><div class="gesture-emoji">✊</div><div class="gesture-name fw-semibold small">Fist (Hold)</div><div class="gesture-action text-muted" style="font-size:.75rem;">Clear Canvas</div></div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="gesture-card text-center"><div class="gesture-emoji">🤏</div><div class="gesture-name fw-semibold small">Pinch</div><div class="gesture-action text-muted" style="font-size:.75rem;">Adjust Brush</div></div>
+      </div>
+      <div class="col-6 col-md-4 col-lg-2">
+        <div class="gesture-card text-center"><div class="gesture-emoji">👍</div><div class="gesture-name fw-semibold small">Thumbs Up</div><div class="gesture-action text-muted" style="font-size:.75rem;">Save Drawing</div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+<section class="ac-cta py-5">
+  <div class="container text-center">
+    <h2 class="cta-title mb-3">Ready to Draw in the Air?</h2>
+    <p class="text-muted mb-4">No hardware, no stylus — just your hand and a webcam.</p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'canvas:canvas' %}" class="btn ac-btn-primary btn-lg px-5">
+        <i class="bi bi-brush me-2"></i>Launch Canvas
+      </a>
+    {% else %}
+      <a href="{% url 'accounts:register' %}" class="btn ac-btn-primary btn-lg px-5">
+        <i class="bi bi-person-plus me-2"></i>Create Free Account
+      </a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Air Canvas{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Canvas page needs full viewport height */
+  .ac-main { padding: 0 !important; }
+  .ac-footer { display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="canvas-page" id="canvasPage">
+
+  <!-- ── Sidebar Controls ────────────────────────────────── -->
+  <aside class="canvas-sidebar" id="canvasSidebar">
+    <div class="sidebar-inner">
+
+      <!-- Brand -->
+      <div class="sidebar-brand">
+        <i class="bi bi-hand-index-thumb-fill"></i>
+        <span>AirCanvas<span class="text-primary">AI</span></span>
+      </div>
+
+      <!-- Status Panel -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Status</div>
+        <div class="status-grid">
+          <div class="status-item" id="statusCamera">
+            <span class="status-dot" id="dotCamera"></span>
+            <span class="status-label">Camera</span>
+            <span class="status-value" id="valCamera">Off</span>
+          </div>
+          <div class="status-item" id="statusHand">
+            <span class="status-dot" id="dotHand"></span>
+            <span class="status-label">Hand</span>
+            <span class="status-value" id="valHand">None</span>
+          </div>
+          <div class="status-item" id="statusMode">
+            <span class="status-dot active" id="dotMode"></span>
+            <span class="status-label">Mode</span>
+            <span class="status-value" id="valMode">Draw</span>
+          </div>
+          <div class="status-item" id="statusGesture">
+            <span class="status-dot" id="dotGesture"></span>
+            <span class="status-label">Gesture</span>
+            <span class="status-value" id="valGesture">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera Controls -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Camera</div>
+        <button class="btn ac-btn-primary w-100 mb-2" id="btnStartCamera">
+          <i class="bi bi-camera-video me-2"></i>Start Camera
+        </button>
+        <button class="btn ac-btn-outline w-100" id="btnStopCamera" disabled>
+          <i class="bi bi-camera-video-off me-2"></i>Stop Camera
+        </button>
+      </div>
+
+      <!-- Brush Controls -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Brush</div>
+        <div class="color-palette mb-3" id="colorPalette">
+          <div class="palette-label small text-muted mb-1">Colour</div>
+          <div class="color-swatches d-flex flex-wrap gap-1">
+            <span class="color-swatch active" data-color="#4f8ef7" style="background:#4f8ef7" title="Blue"></span>
+            <span class="color-swatch" data-color="#f472b6" style="background:#f472b6" title="Pink"></span>
+            <span class="color-swatch" data-color="#22d3ee" style="background:#22d3ee" title="Cyan"></span>
+            <span class="color-swatch" data-color="#a855f7" style="background:#a855f7" title="Purple"></span>
+            <span class="color-swatch" data-color="#4ade80" style="background:#4ade80" title="Green"></span>
+            <span class="color-swatch" data-color="#fbbf24" style="background:#fbbf24" title="Amber"></span>
+            <span class="color-swatch" data-color="#f87171" style="background:#f87171" title="Red"></span>
+            <span class="color-swatch" data-color="#ffffff" style="background:#ffffff;border-color:#555" title="White"></span>
+          </div>
+          <div class="mt-2 d-flex align-items-center gap-2">
+            <label for="customColor" class="small text-muted mb-0">Custom:</label>
+            <input type="color" id="customColor" value="#4f8ef7" class="form-control form-control-color" style="width:40px;height:28px;padding:2px;border-radius:4px;" />
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="brushSize" class="small text-muted mb-0">Brush Size</label>
+            <span id="brushSizeVal" class="small text-primary fw-semibold">6px</span>
+          </div>
+          <input type="range" class="form-range" id="brushSize" min="1" max="40" value="6" />
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="eraserSize" class="small text-muted mb-0">Eraser Size</label>
+            <span id="eraserSizeVal" class="small text-primary fw-semibold">20px</span>
+          </div>
+          <input type="range" class="form-range" id="eraserSize" min="5" max="80" value="20" />
+        </div>
+
+        <div class="d-flex gap-2">
+          <button class="btn ac-tool-btn active flex-fill" id="btnDraw" title="Draw mode">
+            <i class="bi bi-brush"></i><span class="ms-1 small">Draw</span>
+          </button>
+          <button class="btn ac-tool-btn flex-fill" id="btnErase" title="Eraser mode">
+            <i class="bi bi-eraser"></i><span class="ms-1 small">Erase</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawing Actions -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-label">Actions</div>
+        <div class="d-flex gap-2 mb-2">
+          <button class="btn ac-tool-btn flex-fill" id="btnUndo" title="Undo (Ctrl+Z)" disabled>
+            <i class="bi bi-arrow-counterclockwise"></i><span class="ms-1 small">Undo</span>
+          </button>
+          <button class="btn ac-tool-btn flex-fill" id="btnRedo" title="Redo (Ctrl+Y)" disabled>
+            <i class="bi bi-arrow-clockwise"></i><span class="ms-1 small">Redo</span>
+          </button>
+        </div>
+        <button class="btn ac-btn-outline w-100 mb-2" id="btnClear">
+          <i class="bi bi-x-lg me-1"></i>Clear Canvas
+        </button>
+        <button class="btn ac-btn-primary w-100 mb-2" id="btnSave">
+          <i class="bi bi-cloud-upload me-1"></i>Save Drawing
+        </button>
+        <button class="btn ac-btn-ghost w-100" id="btnDownload">
+          <i class="bi bi-download me-1"></i>Download PNG
+        </button>
+      </div>
+
+      <!-- Gesture Help -->
+      <div class="sidebar-section">
+        <button class="btn w-100 text-start p-0 text-muted small" type="button" data-bs-toggle="collapse" data-bs-target="#gestureHelp">
+          <i class="bi bi-hand-index me-1"></i>Gesture Guide <i class="bi bi-chevron-down ms-1" style="font-size:.7rem;"></i>
+        </button>
+        <div class="collapse mt-2" id="gestureHelp">
+          <div class="gesture-help-list">
+            <div class="gh-item"><span>☝️</span><span>Draw</span></div>
+            <div class="gh-item"><span>✌️</span><span>Pause / Move</span></div>
+            <div class="gh-item"><span>🖐️</span><span>Pause Drawing</span></div>
+            <div class="gh-item"><span>✊</span><span>Clear (hold 2s)</span></div>
+            <div class="gh-item"><span>🤏</span><span>Adjust brush size</span></div>
+            <div class="gh-item"><span>👍</span><span>Save Drawing</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ── Main Canvas Area ────────────────────────────────── -->
+  <main class="canvas-main" id="canvasMain">
+
+    <!-- Drawing Canvas (top layer) -->
+    <canvas id="drawingCanvas" class="drawing-canvas"></canvas>
+
+    <!-- Video feed (background layer) -->
+    <video id="webcamVideo" class="webcam-video" autoplay playsinline muted></video>
+
+    <!-- Cursor dot (gesture cursor overlay) -->
+    <div class="gesture-cursor" id="gestureCursor"></div>
+
+    <!-- Camera Permission Error -->
+    <div class="canvas-overlay" id="permissionOverlay">
+      <div class="overlay-content text-center">
+        <div class="overlay-icon mb-3">
+          <i class="bi bi-camera-video-off"></i>
+        </div>
+        <h2 class="h4 mb-2">Camera Access Required</h2>
+        <p class="text-muted mb-4">
+          Air Canvas needs your webcam to detect hand gestures.<br />
+          Click <strong>Start Camera</strong> and allow camera access.
+        </p>
+        <div class="error-detail text-danger small mb-3" id="cameraErrorDetail"></div>
+        <button class="btn ac-btn-primary" id="btnStartCamera2">
+          <i class="bi bi-camera-video me-2"></i>Start Camera
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="canvas-overlay d-none" id="loadingOverlay">
+      <div class="overlay-content text-center">
+        <div class="spinner-ring mb-4"></div>
+        <p class="text-muted" id="loadingMsg">Initialising hand tracking...</p>
+      </div>
+    </div>
+
+    <!-- Gesture Notification Toast (in-canvas) -->
+    <div class="gesture-toast" id="gestureToast"></div>
+
+    <!-- Clear Confirmation Progress Ring -->
+    <div class="clear-progress" id="clearProgress">
+      <svg viewBox="0 0 60 60">
+        <circle cx="30" cy="30" r="24" fill="none" stroke="#ef4444" stroke-width="4" stroke-dasharray="150.796" stroke-dashoffset="150.796" id="clearRing"/>
+      </svg>
+      <span>Hold ✊</span>
+    </div>
+
+    <!-- Canvas Top Bar -->
+    <div class="canvas-topbar" id="canvasTopbar">
+      <div class="topbar-left">
+        <span class="topbar-label">
+          <i class="bi bi-brush me-1"></i>
+          <span id="topbarMode">Draw</span> Mode
+        </span>
+      </div>
+      <div class="topbar-center">
+        <span class="topbar-fps" id="topbarFPS">— fps</span>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-btn" id="btnFullscreen" title="Fullscreen (F)">
+          <i class="bi bi-fullscreen"></i>
+        </button>
+        <button class="topbar-btn" id="btnSidebarToggle" title="Toggle sidebar">
+          <i class="bi bi-layout-sidebar-reverse"></i>
+        </button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Save Drawing Modal -->
+<div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content ac-modal">
+      <div class="modal-header border-0">
+        <h5 class="modal-title" id="saveModalLabel">
+          <i class="bi bi-cloud-upload me-2"></i>Save Drawing
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="drawingTitleInput" class="form-label">Drawing Title</label>
+          <input type="text" class="form-control" id="drawingTitleInput" placeholder="e.g. My Masterpiece" maxlength="200" value="Untitled Drawing" />
+        </div>
+        <div class="save-preview-wrap mb-2">
+          <canvas id="savePreviewCanvas" class="save-preview-canvas"></canvas>
+        </div>
+        <div class="small text-muted text-center">Preview of your drawing</div>
+      </div>
+      <div class="modal-footer border-0">
+        <button type="button" class="btn ac-btn-ghost" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn ac-btn-primary" id="btnConfirmSave">
+          <i class="bi bi-check-lg me-1"></i>Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Clear Confirm Modal -->
+<div class="modal fade" id="clearModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content ac-modal">
+      <div class="modal-body text-center py-4">
+        <div class="modal-icon-lg mb-3"><i class="bi bi-trash3 text-danger"></i></div>
+        <h5 class="mb-2">Clear Canvas?</h5>
+        <p class="text-muted small">This will erase your current drawing. This action cannot be undone.</p>
+        <div class="d-flex gap-2 justify-content-center mt-3">
+          <button type="button" class="btn ac-btn-ghost px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger px-4" id="btnConfirmClear">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block footer %}{% endblock %}
+
+{% block extra_js %}
+<script>
+  // CSRF token for AJAX
+  window.CSRF_TOKEN = '{{ csrf_token }}';
+  window.SAVE_URL = '{% url "canvas:save_drawing" %}';
+  window.IS_AUTHENTICATED = {% if user.is_authenticated %}true{% else %}false{% endif %};
+  window.LOGIN_URL = '{% url "accounts:login" %}';
+  window.DASHBOARD_URL = '{% url "dashboard:index" %}';
+</script>
+<!-- MediaPipe Hands (browser-side, no server round-trip) -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+{% load static %}
+<script src="{% static 'js/gesture.js' %}"></script>
+<script src="{% static 'js/canvas.js' %}"></script>
+<script src="{% static 'js/ui.js' %}"></script>
+{% endblock %}
